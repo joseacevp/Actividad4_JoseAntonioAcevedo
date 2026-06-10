@@ -1,8 +1,12 @@
+// Punto de entrada de la aplicación.
+// Responsabilidades: petición HTTP, manipulación del DOM y eventos del usuario.
 import { Carrito } from './Carrito.js';
 
+// Ruta del JSON con el catálogo .
 const API_URL = 'catalogo.json';
 let carrito;
 
+// Convierte un número a formato de precio europeo: 938.99 → "938,99€".
 function formatearPrecio(importe, moneda) {
   const numero = Number(importe);
 
@@ -10,26 +14,28 @@ function formatearPrecio(importe, moneda) {
     return '0' + moneda;
   }
 
-  return numero.toFixed(2).replace('.', ',') + moneda;
+  return numero.toFixed(2).replace('.', ',') + moneda;//Redondea el número a 2 decimales y lo devuelve como texto:
 }
 
+// Muestra un mensaje de error si no se puede cargar el catálogo.
 function mostrarError() {
   document.querySelector('#lista-productos').innerHTML =
-    '<p class="error" role="alert">No se pudieron cargar los productos. Comprueba que Live Server esté abierto en la carpeta del proyecto.</p>';
+    '<p class="error" role="alert">No se pudieron cargar los productos.</p>';
 }
 
+// Carga los datos de la API y arranca la interfaz.
 async function iniciar() {
-  const respuesta = await fetch(API_URL);
+  const respuesta = await fetch(API_URL);//fetch es una función del navegador para hacer peticiones HTTP.
 
-  if (respuesta.ok) {
-    const datos = await respuesta.json();
+  if (respuesta.ok) {//respuesta.ok es true
+    const datos = await respuesta.json();//respuesta.json() convierte el cuerpo en objeto JavaScript
 
-    if (Array.isArray(datos.products)) {
-      carrito = new Carrito(datos.products, datos.currency);
+    if (Array.isArray(datos.products)) {//Array.isArray(datos.products) es true si datos.products es un array
+      carrito = new Carrito(datos.products, datos.currency);// crea una nueva instancia de Carrito con los datos.products y datos.currency
 
-      document.querySelector('#currency').textContent = datos.currency;
+      document.querySelector('#currency').textContent = datos.currency;// actualiza el texto del elemento con el id currency con el valor de datos.currency
       renderizarProductos(datos.products);
-      actualizarVista();
+      actualizarVista();//actualizarVista() actualiza la vista con los datos.products
     } else {
       mostrarError();
     }
@@ -38,11 +44,13 @@ async function iniciar() {
   }
 }
 
+// Actualiza el carrito y refresca todos los importes visibles en pantalla.
 function cambiarCantidad(sku, nuevaCantidad) {
   carrito.actualizarUnidades(sku, nuevaCantidad);
   actualizarVista();
 }
 
+// Crea en el DOM una fila por cada producto del catálogo.
 function renderizarProductos(productos) {
   const contenedor = document.querySelector('#lista-productos');
   const moneda = carrito.obtenerMoneda();
@@ -76,18 +84,21 @@ function renderizarProductos(productos) {
     const botonMenos = articulo.querySelector('.producto__menos');
     const botonMas = articulo.querySelector('.producto__mas');
 
+    // Botón menos: reduce una unidad sin bajar de 0.
     botonMenos.addEventListener('click', function () {
       const cantidad = Math.max(0, Number(input.value) - 1);
       input.value = cantidad;
       cambiarCantidad(producto.SKU, cantidad);
     });
 
+    // Botón más: aumenta una unidad.
     botonMas.addEventListener('click', function () {
       const cantidad = Math.max(0, Number(input.value) + 1);
       input.value = cantidad;
       cambiarCantidad(producto.SKU, cantidad);
     });
 
+    // Escucha cambios manuales en el input numérico.
     input.addEventListener('input', function () {
       cambiarCantidad(producto.SKU, input.value);
     });
@@ -96,11 +107,13 @@ function renderizarProductos(productos) {
   });
 }
 
+// Transformación del DOM: actualiza totales por fila, resumen lateral y total general.
 function actualizarVista() {
   const moneda = carrito.obtenerMoneda();
   const resultado = carrito.obtenerCarrito();
   const filas = document.querySelectorAll('.producto');
 
+  // Actualiza cantidad y total de cada fila de la tabla.
   filas.forEach(function (fila) {
     const sku = fila.dataset.sku;
     const info = carrito.obtenerInformacionProducto(sku);
@@ -112,6 +125,7 @@ function actualizarVista() {
     totalLinea.textContent = formatearPrecio(subtotal, moneda);
   });
 
+  // Reconstruye el listado del panel lateral solo con productos en el carrito.
   const listaResumen = document.querySelector('#resumen-lineas');
   listaResumen.innerHTML = '';
 
@@ -128,6 +142,7 @@ function actualizarVista() {
     listaResumen.appendChild(linea);
   });
 
+  // Actualiza el importe total general del carrito.
   document.querySelector('#total').textContent = formatearPrecio(
     resultado.total,
     ''

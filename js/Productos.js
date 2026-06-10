@@ -1,6 +1,10 @@
+// Clase de lógica de negocio: catálogo y unidades del carrito.
+// No conoce el HTML; solo guarda datos y calcula totales.
 export class Productos {
   constructor(listaProductos) {
+    // catalogo: datos de cada producto indexados por SKU.
     this.catalogo = new Map();
+    // unidades: cuántas unidades quiere comprar el usuario (empiezan en 0).
     this.unidades = new Map();
 
     listaProductos.forEach(function (producto) {
@@ -9,14 +13,17 @@ export class Productos {
     }.bind(this));
   }
 
+  // Actualiza las unidades de un producto si el SKU existe en el catálogo.
   actualizarUnidades(sku, unidades) {
     if (this.catalogo.has(sku)) {
       let cantidad = Number(unidades);
 
+      // Si el valor no es un número válido, se guarda 0.
       if (Number.isNaN(cantidad)) {
         cantidad = 0;
       }
 
+      // No se permiten cantidades negativas.
       if (cantidad < 0) {
         cantidad = 0;
       }
@@ -25,6 +32,7 @@ export class Productos {
     }
   }
 
+  // Devuelve título, precio y cantidad actual de un producto concreto.
   obtenerInformacionProducto(sku) {
     const producto = this.catalogo.get(sku);
 
@@ -40,6 +48,7 @@ export class Productos {
     return null;
   }
 
+  // Devuelve solo los productos con unidades mayores que 0.
   obtenerProductosEnCarrito() {
     const products = [];
 
@@ -52,6 +61,7 @@ export class Productos {
     return products;
   }
 
+  // Suma precio × cantidad de todos los productos del carrito.
   calcularSubtotal() {
     let total = 0;
 
