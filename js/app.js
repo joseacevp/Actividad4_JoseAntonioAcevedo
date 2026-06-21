@@ -1,5 +1,5 @@
 // Punto de entrada de la aplicación.
-// Responsabilidades: petición HTTP, manipulación del DOM y eventos del usuario.
+// Petición HTTP, manipulación del DOM y eventos del usuario.
 import { Carrito } from './Carrito.js';
 
 // Ruta del JSON con el catálogo .
@@ -23,7 +23,10 @@ function mostrarError() {
     '<p class="error" role="alert">No se pudieron cargar los productos.</p>';
 }
 
-// Carga los datos de la API y arranca la interfaz.
+// Carga los datos de la API y arranca la interfaz. funcion asincrónica que hace una petición HTTP
+//  a la API_URL y obtiene los datos del catálogo. Si la respuesta es correcta, crea un nuevo carrito 
+// con los productos y la moneda, actualiza el texto del elemento con el id currency y renderiza 
+// los productos en el DOM. Si hay algún error, muestra un mensaje de error.
 async function iniciar() {
   const respuesta = await fetch(API_URL);//fetch es una función del navegador para hacer peticiones HTTP.
 
@@ -33,9 +36,10 @@ async function iniciar() {
     if (Array.isArray(datos.products)) {//Array.isArray(datos.products) es true si datos.products es un array
       carrito = new Carrito(datos.products, datos.currency);// crea una nueva instancia de Carrito con los datos.products y datos.currency
 
-      document.querySelector('#currency').textContent = datos.currency;// actualiza el texto del elemento con el id currency con el valor de datos.currency
+      document.querySelector('#currency').textContent = datos.currency;// actualiza el texto del elemento con el id currency
+      //  con el valor de datos.currency
       renderizarProductos(datos.products);
-      actualizarVista();//actualizarVista() actualiza la vista con los datos.products
+      actualizarVista();// actualiza la vista con los datos.products
     } else {
       mostrarError();
     }
