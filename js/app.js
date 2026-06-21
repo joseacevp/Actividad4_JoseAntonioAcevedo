@@ -2,26 +2,25 @@
 // Petición HTTP, manipulación del DOM y eventos del usuario.
 import { Carrito } from './Carrito.js';
 
-// Ruta del JSON con el catálogo .
+// Ruta del JSON con el catálogo .Uso un Json para evitar problemas con la API ya que esta caduca cada cierto tiempo
 const API_URL = 'catalogo.json';
-let carrito;
+let carrito;//crea una variable para almacenar el carrito
 
 // Convierte un número a formato de precio europeo: 938.99 → "938,99€".
 function formatearPrecio(importe, moneda) {
-  const numero = Number(importe);
+  const numero = Number(importe);//convierte el importe a un numero
 
-  if (numero === 0) {
+  if (numero === 0) {//si el numero es 0, devuelve 0 + moneda
     return '0' + moneda;
   }
-
   return numero.toFixed(2).replace('.', ',') + moneda;//Redondea el número a 2 decimales y lo devuelve como texto:
-}
+}//devuelve el importe formateado como texto: 938,99€ para que se muestre en el DOM
 
 // Muestra un mensaje de error si no se puede cargar el catálogo.
 function mostrarError() {
   document.querySelector('#lista-productos').innerHTML =
-    '<p class="error" role="alert">No se pudieron cargar los productos.</p>';
-}
+    '<p class="error" role="alert">No se pudieron cargar los productos.</p>';//muestra un mensaje de error en el DOM
+}//muestra un mensaje de error en el DOM
 
 // Carga los datos de la API y arranca la interfaz. funcion asincrónica que hace una petición HTTP
 //  a la API_URL y obtiene los datos del catálogo. Si la respuesta es correcta, crea un nuevo carrito 
@@ -56,14 +55,14 @@ function cambiarCantidad(sku, nuevaCantidad) {
 
 // Crea en el DOM una fila por cada producto del catálogo.
 function renderizarProductos(productos) {
-  const contenedor = document.querySelector('#lista-productos');
-  const moneda = carrito.obtenerMoneda();
+  const contenedor = document.querySelector('#lista-productos');//obtiene el contenedor del DOM
+  const moneda = carrito.obtenerMoneda();//obtiene el simbolo de la moneda
 
   productos.forEach(function (producto) {
-    const articulo = document.createElement('article');
-    articulo.className = 'producto';
-    articulo.dataset.sku = producto.SKU;
-
+    const articulo = document.createElement('article');//crea un nuevo elemento article
+    articulo.className = 'producto';//agrega la clase producto al articulo
+    articulo.dataset.sku = producto.SKU;//agrega el SKU del producto al dataset del articulo
+//innerHTML es un metodo que inserta el HTML en el articulo
     articulo.innerHTML = `
       <div class="producto__info">
         <h2 class="producto__titulo">${producto.title}</h2>
@@ -84,73 +83,73 @@ function renderizarProductos(productos) {
       <p class="producto__total-linea">${formatearPrecio(0, moneda)}</p>
     `;
 
-    const input = articulo.querySelector('.producto__input');
-    const botonMenos = articulo.querySelector('.producto__menos');
-    const botonMas = articulo.querySelector('.producto__mas');
+    const input = articulo.querySelector('.producto__input');//obtiene el input del articulo
+    const botonMenos = articulo.querySelector('.producto__menos');//obtiene el boton menos del articulo
+    const botonMas = articulo.querySelector('.producto__mas');//obtiene el boton mas del articulo
 
     // Botón menos: reduce una unidad sin bajar de 0.
     botonMenos.addEventListener('click', function () {
-      const cantidad = Math.max(0, Number(input.value) - 1);
-      input.value = cantidad;
-      cambiarCantidad(producto.SKU, cantidad);
+      const cantidad = Math.max(0, Number(input.value) - 1);//Math.max es una funcion que devuelve el mayor de dos numeros
+      input.value = cantidad;//agrega la cantidad al input
+      cambiarCantidad(producto.SKU, cantidad);//cambia la cantidad del producto
     });
 
     // Botón más: aumenta una unidad.
     botonMas.addEventListener('click', function () {
-      const cantidad = Math.max(0, Number(input.value) + 1);
-      input.value = cantidad;
-      cambiarCantidad(producto.SKU, cantidad);
+      const cantidad = Math.max(0, Number(input.value) + 1);//Math.max es una funcion que devuelve el mayor de dos numeros
+      input.value = cantidad;//agrega la cantidad al input
+      cambiarCantidad(producto.SKU, cantidad);//cambia la cantidad del producto
     });
 
     // Escucha cambios manuales en el input numérico.
     input.addEventListener('input', function () {
-      cambiarCantidad(producto.SKU, input.value);
+      cambiarCantidad(producto.SKU, input.value);//cambia la cantidad del producto
     });
 
-    contenedor.appendChild(articulo);
+    contenedor.appendChild(articulo);//agrega el articulo al contenedor
   });
 }
 
 // Transformación del DOM: actualiza totales por fila, resumen lateral y total general.
 function actualizarVista() {
-  const moneda = carrito.obtenerMoneda();
-  const resultado = carrito.obtenerCarrito();
+  const moneda = carrito.obtenerMoneda();//obtiene el simbolo de la moneda
+  const resultado = carrito.obtenerCarrito();//obtiene el estado completo del carrito
   const filas = document.querySelectorAll('.producto');
 
   // Actualiza cantidad y total de cada fila de la tabla.
   filas.forEach(function (fila) {
-    const sku = fila.dataset.sku;
-    const info = carrito.obtenerInformacionProducto(sku);
-    const input = fila.querySelector('.producto__input');
-    const totalLinea = fila.querySelector('.producto__total-linea');
-    const subtotal = Number(info.price) * info.quantity;
+    const sku = fila.dataset.sku;//obtiene el SKU del producto
+    const info = carrito.obtenerInformacionProducto(sku);//obtiene la informacion del producto  
+    const input = fila.querySelector('.producto__input');//obtiene el input del producto
+    const totalLinea = fila.querySelector('.producto__total-linea');//obtiene el total linea del producto
+    const subtotal = Number(info.price) * info.quantity;//calcula el subtotal del producto
 
-    input.value = info.quantity;
-    totalLinea.textContent = formatearPrecio(subtotal, moneda);
+    input.value = info.quantity;//agrega la cantidad al input
+    totalLinea.textContent = formatearPrecio(subtotal, moneda);//agrega el subtotal al total linea
   });
 
   // Reconstruye el listado del panel lateral solo con productos en el carrito.
-  const listaResumen = document.querySelector('#resumen-lineas');
-  listaResumen.innerHTML = '';
+  const listaResumen = document.querySelector('#resumen-lineas');//obtiene el contenedor del resumen
+  listaResumen.innerHTML = '';//limpia el contenedor del resumen
 
   resultado.products.forEach(function (producto) {
-    const linea = document.createElement('li');
-    linea.className = 'resumen__linea';
-    const subtotal = Number(producto.price) * producto.quantity;
+    const linea = document.createElement('li');//crea un nuevo elemento li
+    linea.className = 'resumen__linea';//agrega la clase resumen__linea al elemento li
+    const subtotal = Number(producto.price) * producto.quantity;//calcula el subtotal del producto
 
     linea.innerHTML = `
       <span class="resumen__nombre">${producto.title}</span>
       <span class="resumen__precio">${formatearPrecio(subtotal, moneda)}</span>
     `;
 
-    listaResumen.appendChild(linea);
+    listaResumen.appendChild(linea);//agrega el elemento li al contenedor del resumen
   });
 
   // Actualiza el importe total general del carrito.
-  document.querySelector('#total').textContent = formatearPrecio(
+  document.querySelector('#total').textContent = formatearPrecio(//actualiza el importe total general del carrito 
     resultado.total,
     ''
   );
 }
 
-iniciar();
+iniciar();//inicia la aplicacion

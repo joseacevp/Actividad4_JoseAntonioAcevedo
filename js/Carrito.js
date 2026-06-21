@@ -11,24 +11,24 @@ export class Carrito {
 
   // Delega la actualización de unidades en la clase Productos.
   actualizarUnidades(sku, unidades) {
-    this.productos.actualizarUnidades(sku, unidades);
+    this.productos.actualizarUnidades(sku, unidades);//actualiza las unidades del producto
   }
 
   obtenerMoneda() {
-    return this.currency.obtenerSimbolo();
+    return this.currency.obtenerSimbolo();//obtiene el simbolo de la moneda
   }
 
   // Permite consultar un producto concreto para actualizar su fila en el DOM.
   obtenerInformacionProducto(sku) {
-    return this.productos.obtenerInformacionProducto(sku);
+    return this.productos.obtenerInformacionProducto(sku);//obtiene la informacion del producto
   }
 
   // Devuelve el estado completo del carrito: total, moneda y productos seleccionados.
   obtenerCarrito() {
     return {
-      total: this.productos.calcularSubtotal().toFixed(2),
-      currency: this.obtenerMoneda(),
-      products: this.productos.obtenerProductosEnCarrito(),
-    };
+      total: this.productos.calcularSubtotal().toFixed(2),//calcula el subtotal del carrito
+      currency: this.obtenerMoneda(),//obtiene el simbolo de la moneda
+      products: this.productos.obtenerProductosEnCarrito(),//obtiene los productos en el carrito  que tiene unidades mayores que 0
+    };//devuelve el estado completo del carrito
   }
 }
